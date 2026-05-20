@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>勇闖校園</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: #f2f7ff;
+    margin: 0;
+}
+
+h1 {
+    background: #4a90e2;
+    color: white;
+    padding: 15px;
+}
+
+.container {
+    padding: 20px;
+}
+
+img {
+    width: 90%;
+    max-width: 300px;
+    border-radius: 10px;
+}
+
+button {
+    display: block;
+    width: 80%;
+    margin: 10px auto;
+    padding: 15px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+}
+
+button:hover {
+    background: #dceeff;
+}
+
+#feedback {
+    font-size: 20px;
+    margin: 15px;
+}
+
+#nextBtn {
+    background: #4a90e2;
+    color: white;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>勇闖校園</h1>
+
+<div class="container">
+
+<img id="image" src="https://images.unsplash.com/photo-1588072432836-e10032774350" />
+
+<h2 id="question">題目</h2>
+
+<div id="options"></div>
+
+<div id="feedback"></div>
+
+<button id="nextBtn" onclick="nextQuestion()">下一題</button>
+
+</div>
+
+<script>
+
+let score = 0;
+let current = 0;
+
+const questions = [
+{
+q: "小明在走廊被同學撞到，很生氣，他可以怎麼說？",
+img: "https://images.unsplash.com/photo-1588072432836-e10032774350",
+options: ["罵他", "說：你可以小心一點嗎？", "推回去"],
+answer: 1,
+good: "很好！用說的表達感受很棒 👍",
+bad: "這樣可能會讓事情更嚴重，我們可以用說的方式"
+},
+
+{
+q: "同學跟你借錢，你不想借，可以怎麼說？",
+img: "https://images.unsplash.com/photo-1603575449299-6e3b8c46b7d0",
+options: ["直接走掉", "說：我現在不方便借", "罵他"],
+answer: 1,
+good: "很好！有禮貌拒絕 👍",
+bad: "這樣可能會讓對方不舒服"
+},
+
+{
+q: "有人突然碰你的身體，你不舒服，你可以怎麼說？",
+img: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f",
+options: ["忍耐", "說：請不要碰我", "打他"],
+answer: 1,
+good: "很好！表達自己的界線 👍",
+bad: "保護自己很重要，可以說出來"
+},
+
+{
+q: "同學插隊，你可以怎麼做？",
+img: "https://images.unsplash.com/photo-1577896851231-70ef18881754",
+options: ["打他", "說：請排隊", "不管"],
+answer: 1,
+good: "很好！用提醒的方式 👍",
+bad: "這樣可能沒辦法改善狀況"
+},
+
+{
+q: "有人開你玩笑，你不舒服？",
+img: "https://images.unsplash.com/photo-1543269865-cbf427effbad",
+options: ["一起笑", "說：我不喜歡這樣", "生氣走掉"],
+answer: 1,
+good: "很好！表達感受 👍",
+bad: "說出來比較能讓別人知道"
+},
+
+{
+q: "不熟的人跟你告白，你可以怎麼回應？",
+img: "https://images.unsplash.com/photo-1529336953121-ad5a0d43d0d2",
+options: ["答應", "說：我需要時間想一想", "罵他"],
+answer: 1,
+good: "很好！保護自己 👍",
+bad: "可以給自己時間"
+},
+
+{
+q: "同學想借你的東西，但你正在用？",
+img: "https://images.unsplash.com/photo-1519389950473-47ba0277781c",
+options: ["給他", "說：我用完再借你", "罵他"],
+answer: 1,
+good: "很好！清楚表達 👍",
+bad: "可以用說的方式"
+},
+
+{
+q: "同學一直吵你，你可以？",
+img: "https://images.unsplash.com/photo-1509062522246-3755977927d7",
+options: ["打他", "說：我現在需要安靜", "逃走"],
+answer: 1,
+good: "很好！表達需求 👍",
+bad: "說出來比較有效"
+},
+
+{
+q: "朋友難過時，你可以？",
+img: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1",
+options: ["不理他", "關心他", "笑他"],
+answer: 1,
+good: "很好！有同理心 👍",
+bad: "關心朋友很重要"
+},
+
+{
+q: "輪到別人說話時，你可以？",
+img: "https://images.unsplash.com/photo-1511632765486-a01980e01a18",
+options: ["打斷", "等他說完", "走開"],
+answer: 1,
+good: "很好！有禮貌 👍",
+bad: "等待是很重要的"
+}
+];
+
+function speak(text) {
+    const msg = new SpeechSynthesisUtterance(text);
+    msg.lang = "zh-TW";
+    speechSynthesis.speak(msg);
+}
+
+function loadQuestion() {
+    let q = questions[current];
+    document.getElementById("question").innerText = q.q;
+    document.getElementById("image").src = q.img;
+
+    speak(q.q);
+
+    let optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    q.options.forEach((opt, i) => {
+        let btn = document.createElement("button");
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(i);
+        optionsDiv.appendChild(btn);
+    });
+
+    document.getElementById("feedback").innerText = "";
+}
+
+function checkAnswer(i) {
+    let q = questions[current];
+    if (i === q.answer) {
+        document.getElementById("feedback").innerText = q.good;
+        score++;
+    } else {
+        document.getElementById("feedback").innerText = q.bad;
+    }
+}
+
+function nextQuestion() {
+    current++;
+    if (current < questions.length) {
+        loadQuestion();
+    } else {
+        document.querySelector(".container").innerHTML =
+        `<h2>完成了！你的分數：${score} / ${questions.length}</h2>
+         <button onclick="location.reload()">再玩一次</button>`;
+    }
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
